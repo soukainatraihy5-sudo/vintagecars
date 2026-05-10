@@ -1,0 +1,95 @@
+{% extends "collection/base.html" %}
+{% load static %}
+
+{% block title %}VintageCars - Accueil{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero {
+        background-image: url("{% static 'images/home.png' %}");
+        background-size: cover;
+        background-position: center;
+        height: 400px;
+        position: relative;
+    }
+    .hero-overlay {
+        background: rgba(0,0,0,0.5);
+        padding: 30px;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="hero text-white text-center d-flex align-items-center justify-content-center mb-5">
+    <div class="hero-overlay">
+        <h1 class="fw-bold display-4">Bienvenue sur VintageCars</h1>
+        <p class="lead">Gérez vos voitures de collection facilement</p>
+        <a href="{% url 'liste_vehicules' %}" class="btn btn-light btn-lg mt-2">
+            <i class="bi bi-collection me-2"></i>Voir la collection
+        </a>
+    </div>
+</div>
+
+<div class="container text-center my-5">
+    <h2 class="fw-bold">Collection de Voitures</h2>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Ford Mustang</h5>
+                    <p class="card-text">Année : 1967 <br> Statut : <strong class="text-success">Roulant</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Chevrolet Camaro</h5>
+                    <p class="card-text">Année : 1969 <br> Statut : <strong class="text-warning">En restauration</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Porsche 911</h5>
+                    <p class="card-text">Année : 1973 <br> Statut : <strong class="text-info">En exposition</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5">Pourquoi nous ?</h2>
+    <div class="row text-center">
+        <div class="col-md-4 mb-4">
+            <div class="p-4 shadow-sm rounded bg-white h-100">
+                <i class="bi bi-gear-fill fs-2 mb-3" style="color: rgb(49,3,3);"></i>
+                <h5>Gestion complète</h5>
+                <p class="text-muted">Suivez vos véhicules, leur état et leurs interventions en toute simplicité.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="p-4 shadow-sm rounded bg-white h-100">
+                <i class="bi bi-clipboard-data-fill fs-2 mb-3" style="color: rgb(49,3,3);"></i>
+                <h5>Suivi précis</h5>
+                <p class="text-muted">Gardez un historique détaillé des réparations et coûts.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="p-4 shadow-sm rounded bg-white h-100">
+                <i class="bi bi-heart-fill fs-2 mb-3" style="color: rgb(49,3,3);"></i>
+                <h5>Passion automobile</h5>
+                <p class="text-muted">Une plateforme dédiée aux passionnés de voitures classiques.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

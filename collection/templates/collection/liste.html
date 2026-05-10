@@ -1,0 +1,183 @@
+{% extends "collection/base.html" %}
+
+{% block title %}VintageCars - Ma Collection{% endblock %}
+
+{% block extra_head %}
+<style>
+    .title { color: #3c0513; }
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+    }
+    .btn-delete:hover {
+        background-color: #a71d2a;
+        color: white;
+    }
+    .intervention-form {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    .collapse-toggle {
+        cursor: pointer;
+        color: rgb(49, 3, 3);
+        font-weight: 600;
+        background: none;
+        border: none;
+        padding: 0;
+        text-decoration: underline;
+    }
+    .collapse-toggle:hover {
+        color: #a71d2a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h1 class="text-center title mb-4">Ma Collection Vintage</h1>
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="modele" class="form-control" placeholder="Modèle" value="{{ modele }}">
+        </div>
+        <div class="col-md-2">
+            <select name="statut" class="form-control">
+                <option value="">Statut</option>
+                <option value="roulant" {% if statut == "roulant" %}selected{% endif %}>Roulant</option>
+                <option value="restauration" {% if statut == "restauration" %}selected{% endif %}>Restauration</option>
+                <option value="exposition" {% if statut == "exposition" %}selected{% endif %}>Exposition</option>
+                <option value="panne" {% if statut == "panne" %}selected{% endif %}>Panne</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="nationalite" class="form-control" placeholder="Pays" value="{{ nationalite }}">
+        </div>
+        <div class="col-md-2">
+            <select name="decennie" class="form-control">
+                <option value="">Décennie</option>
+                <option value="1960" {% if decennie == "1960" %}selected{% endif %}>1960</option>
+                <option value="1970" {% if decennie == "1970" %}selected{% endif %}>1970</option>
+                <option value="1980" {% if decennie == "1980" %}selected{% endif %}>1980</option>
+                <option value="1990" {% if decennie == "1990" %}selected{% endif %}>1990</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100">Filtrer</button>
+        </div>
+        <div class="col-md-1">
+            <a href="{% url 'ajouter_vehicule' %}" class="btn w-100" style="background-color: rgb(49,3,3); color: white;">
+                <i class="bi bi-plus-lg"></i>
+            </a>
+        </div>
+    </form>
+
+    <div class="row">
+        {% for v in vehicules %}
+        <div class="col-md-4">
+            <div class="card mb-4 shadow">
+
+                {% if v.image %}
+                <img src="{{ v.image }}" class="card-img-top" style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ v.modele }}</h5>
+                    <p><strong>Marque:</strong> {{ v.marque.nom_marque }}</p>
+                    <p><strong>Année:</strong> {{ v.annee }}</p>
+                    <p><strong>Statut:</strong> {{ v.statut }}</p>
+                    <p><strong>Carrosserie:</strong> {{ v.carrosserie }}</p>
+
+                    <hr>
+
+                    <p><strong>Cylindres:</strong> {{ v.cylindres }}</p>
+                    <p><strong>Cylindrée:</strong> {{ v.cylindree }} cm³</p>
+                    <p><strong>Puissance:</strong> {{ v.puissance }} ch</p>
+                    <p><strong>Contrôle technique:</strong> {{ v.date_controle }}</p>
+                    <p class="text-danger"><strong>Coût total:</strong> {{ v.cout_total }} DH</p>
+
+                    <hr>
+                    <h6><i class="bi bi-tools me-1"></i>Interventions :</h6>
+                    <ul class="mb-2">
+                        {% for i in v.interventions.all %}
+                            <li>{{ i.get_type_display }} — {{ i.cout }} DH <span class="text-muted">({{ i.date }})</span></li>
+                        {% empty %}
+                            <li class="text-muted">Aucune intervention</li>
+                        {% endfor %}
+                    </ul>
+                    <button class="collapse-toggle mb-2" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#form-intervention-{{ v.id }}">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter une intervention
+                    </button>
+
+                    <div class="collapse" id="form-intervention-{{ v.id }}">
+                        <div class="intervention-form">
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="vehicule_id" value="{{ v.id }}">
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Type</label>
+                                    <select name="type" class="form-select form-select-sm" required>
+                                        <option value="">-- Choisir --</option>
+                                        <option value="vidange">Vidange</option>
+                                        <option value="carrosserie">Carrosserie</option>
+                                        <option value="moteur">Moteur</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Coût (DH)</label>
+                                    <input type="number" name="cout" class="form-control form-control-sm"
+                                           placeholder="Ex: 500" min="0" step="0.01" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Date</label>
+                                    <input type="date" name="date" class="form-control form-control-sm" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-sm w-100"
+                                        style="background-color: rgb(49,3,3); color: white;">
+                                    <i class="bi bi-check-circle me-1"></i>Enregistrer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6><i class="bi bi-flag me-1"></i>Événements :</h6>
+                    <ul>
+                        {% for e in v.evenements.all %}
+                            <li>{{ e.nom }} — {{ e.type }} <span class="text-muted">({{ e.date }})</span></li>
+                        {% empty %}
+                            <li class="text-muted">Aucun événement</li>
+                        {% endfor %}
+                    </ul>
+
+                    <hr>
+
+                    <a href="{% url 'supprimer_vehicule' v.id %}"
+                       class="btn-delete"
+                       onclick="return confirm('Wach mtiyaq bghiti t-msah {{ v.modele }} mn l-collection dyalk?')">
+                       <i class="bi bi-trash me-1"></i>Supprimer le véhicule
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted">Aucun véhicule trouvé.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
